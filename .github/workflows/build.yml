@@ -45,4 +45,3 @@ jobs:
         with:
           name: SendItMTB-windows
           path: windows/dist/*.exe
-#blablabla
