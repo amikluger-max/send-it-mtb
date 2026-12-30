@@ -10,7 +10,7 @@ canvas{display:block}button,select,input{font:inherit;border:0;border-radius:4px
 #brake{left:calc(16px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));background:#0b1f4dcc}
 #trick{right:130px;bottom:14px;width:70px;height:70px;font-size:18px;background:#ffc906;color:#0b1f4d}
 #left,#right{bottom:20px;width:56px;height:56px;background:#0008;color:#fff}#left{left:130px}#right{left:194px}
-#top{top:8px;right:12px;display:flex;gap:6px}#info{top:8px;left:14px;font:italic 800 24px 'Barlow Condensed';text-shadow:0 2px 4px #000}
+#top{top:8px;right:12px;display:flex;gap:6px}#info{white-space:pre;top:8px;left:14px;font:italic 800 24px 'Barlow Condensed';text-shadow:0 2px 4px #000}
 #msg{top:22%;width:100%;text-align:center;font:italic 800 38px 'Barlow Condensed';color:#ffc906;text-shadow:0 3px 6px #000;pointer-events:none}
 #wheel{display:none;right:40px;bottom:40px;width:250px;height:250px;border-radius:50%;background:#0b1f4dcc}
 #wheel button{position:absolute;width:88px;padding:8px 2px}
@@ -34,7 +34,7 @@ const KIT={jersey:[['Navy',0x14286b,0],['Red',0xdb0a40,0],['White',0xeeeeee,200]
 const PARTS={fork:[['Stock',0x222222,0],['Gold long travel',0xd4a017,500]],wheels:[['Alloy',0x151515,0],['Carbon red',0xdb0a40,400]],tyres:[['Trail',0x111111,0],['Tanwall grip',0xb98a55,300]],brakes:[['2 piston',0x888888,0],['4 piston',0xffc906,350]]};
 const TRICKS={Backflip:[1,900],Frontflip:[1,1100],'360':[.8,600],Barspin:[.5,300],Tailwhip:[.7,700],'No hander':[.6,350],Superman:[.8,650],Tabletop:[.6,400]};
 const MAPS=[['District Ride','Dirt jump park',.12,520,0xb9784a,0x5d8a46,0x8fd0f5],['Rampage','Desert freeride',.4,600,0xc4653a,0x9c4327,0xf2b98a],['Cerro Abajo style','City stair downhill',.3,560,0x9a9da3,0x6b6f78,0x9ecbea]];
-let S={coins:0,bike:0,map:0,fp:0,q:1,fov:75,tilt:1,sens:1,inv:0,wear:{},own:{},wheel:['Backflip','360','Barspin','Tailwhip','No hander','Superman'],cheat:{}};
+let S={coins:0,bike:0,map:0,fp:0,q:1,stiff:1,damp:.6,fov:75,tilt:1,sens:1,inv:0,wear:{},own:{},wheel:['Backflip','360','Barspin','Tailwhip','No hander','Superman'],cheat:{}};
 try{Object.assign(S,JSON.parse(localStorage.sendit||'{}'))}catch(e){}
 const save=()=>{try{localStorage.sendit=JSON.stringify(S)}catch(e){}};
 const pick=(g,k)=>(KIT[k]||PARTS[k])[S.wear[k]||0],up=k=>(S.wear[k]||0)>0;
@@ -73,40 +73,58 @@ function makeBike(){const b=BIKES[S.bike],f=b[5],fork=pick(0,'fork')[1],rim=pick
  const wheel=z=>{const w=new T.Group();w.position.set(0,.38,z);root.add(w);for(const[r,t,c]of[[.33,.06,tyre],[.27,.02,rim]])mesh(new T.TorusGeometry(r,t,8,24),c,0,0,0,w).rotation.y=M.PI/2;for(let i=0;i<4;i++){const a=i*M.PI/4;tube([0,M.sin(a)*.27,M.cos(a)*.27],[0,-M.sin(a)*.27,-M.cos(a)*.27],.006,0xaaaaaa,w)}mesh(new T.CylinderGeometry(.09,.09,.02,12),pick(0,'brakes')[1],.07,0,0,w).rotation.z=M.PI/2;return w};
  fw=wheel(-.62);rw=wheel(.6);body=new T.Group();root.add(body);
  const bb=[0,.42,.1],head=[0,.98,-.4],seat=[0,.86,.28],ax=[0,.38,.6];
- for(const[a,c,r]of[[bb,head,.05],[seat,head,.035],[bb,seat,.035],[bb,ax,.025],[seat,ax,.022],[head,[0,.86,-.45],.055]])tube(a,c,r,f,body);
+ for(const[a,c,r]of[[bb,head,.05],[seat,head,.035],[bb,seat,.035],[head,[0,.86,-.45],.055]])tube(a,c,r,f,body);
+ sa=new T.Group();sa.position.set(...bb);body.add(sa);for(const x of[-.08,.08]){tube([x,0,0],[x,-.04,.5],.028,f,sa);tube([x,.3,.1],[x,-.04,.5],.02,f,sa)}
+ fl=new T.Group();root.add(fl);
  if(S.bike)tube([0,.55,.14],[0,.72,.22],.045,0xffc906,body);
  box(.13,.05,.28,0x111111,0,.91,.3,body);
- bars=new T.Group();body.add(bars);for(const x of[-.09,.09]){tube([x,.38,-.62],[x,.68,-.53],.035,fork,root);tube([x,.62,-.55],[x,1,-.42],.022,0xcccccc,bars)}
+ bars=new T.Group();body.add(bars);for(const x of[-.09,.09]){tube([x,.38,-.62],[x,.68,-.53],.038,fork,fl);tube([x,.62,-.55],[x,1,-.42],.022,0xcccccc,bars)}
  if(S.bike==2)box(.24,.05,.07,fork,0,.86,-.46,bars);
  tube([-.36,1.1,-.38],[.36,1.1,-.38],.018,0x111111,bars);tube([0,.98,-.4],[0,1.1,-.38],.03,0x222222,bars);
  rider=new T.Group();body.add(rider);legs=new T.Group();rider.add(legs);arms=new T.Group();rider.add(arms);
  for(const x of[-.14,.14]){tube([x,.45,.1],[x,.82,-.04],.06,P,legs);tube([x,.82,-.04],[x,1.05,.28],.075,P,legs);box(.12,.08,.24,0x222222,x,.43,.08,legs);tube([x*1.3,1.5,-.02],[x*2,1.3,-.2],.05,J,arms);tube([x*2,1.3,-.2],[x*2.2,1.11,-.38],.042,0xd9a47c,arms)}
  rider.torso=[tube([0,1.06,.27],[0,1.48,0],.15,J,rider),mesh(new T.SphereGeometry(.17,14,10),pick(0,'helmet')[1],0,1.7,-.07,rider),box(.27,.07,.05,0x111111,0,1.7,-.23,rider)]}
+let sa,fl,rivals=[],dust=[];
+const bump=s=>s>20&&M.sin(s/11)>.2?M.max(0,M.sin(s*5.3)*M.sin(s*2.1))*.11:0;
+function susp(dt,travel){const k=150*(S.stiff||1),z=S.damp,c=2*M.sqrt(k)*z,pit=(H(p.s+.7)-H(p.s-.7))/1.4;
+ [.62,-.6].forEach((o,i)=>{let d=-.04;if(!p.air)d=S.map==2?bump(p.s+o)+H(p.s+o)-p.y+.3*o:H(p.s+o)+bump(p.s+o)-p.y-pit*o;d=M.max(-.08,M.min(.14,d));
+  let a=k*(d-p.b[i]-.03)-c*p.bv[i];if(input.brake&&!p.air&&p.v>1)a+=i?3:-7;p.bv[i]-=p.cv*(i?1.1:.9);p.bv[i]+=a*dt;p.b[i]+=p.bv[i]*dt;
+  const x=M.max(-.04,M.min(travel,d-p.b[i]));if(x!=d-p.b[i]){p.b[i]=d-x;p.bv[i]*=.5}p.d[i]=d;p.c[i]=x});p.cv=0;p.comp=(p.c[0]+p.c[1])/2}
+const bar=x=>'▮'.repeat(M.max(0,M.min(8,M.round(x/.22*8)))).padEnd(8,'▯');
+function puff(n){for(let i=0;i<n;i++){const o=dust[(dust.i=(dust.i||0)+1)%dust.length];o.position.set(bike.position.x+M.random()-.5,p.y+.1,-p.s+M.random()-.3);o.life=.6}}
+function race(dt){if(p.flow>=100){p.flow=0;p.boost=4;p.v+=5;msg('FLOW BOOST')}p.boost-=dt;
+ if(!p.air&&(input.brake&&p.v>4||M.random()<p.v*.015))puff(1);
+ for(const o of dust){o.life-=dt;o.visible=o.life>0;o.position.y+=dt*.7;o.scale.setScalar(1.6-o.life)}
+ rivals.forEach((r,i)=>{r.s+=dt*([10.5,12,13.4][i]+M.sin(p.t/3+i*2));r.g.position.set(cx(r.s)+[-2.4,2.4,-1.2][i],H(r.s),-r.s);r.g.rotation.y=-M.atan(cx(r.s+1)-cx(r.s))})}
+function extras(){dust=[];const dg=new T.SphereGeometry(.12,6,4),dm=new T.MeshBasicMaterial({color:0xd8c3a0,transparent:true,opacity:.5});for(let i=0;i<40;i++){const o=mesh(dg,dm,0,0,0);o.life=0;o.visible=false;dust.push(o)}
+ rivals=[0x22a6a1,0xf06449,0x7a5cc7].map(c=>{const g=new T.Group();scene.add(g);for(const z of[-.6,.6])mesh(new T.TorusGeometry(.32,.06,6,16),0x111111,0,.38,z,g).rotation.y=M.PI/2;for(const[a,b]of[[[0,.4,.6],[0,.9,.2]],[[0,.9,.2],[0,1,-.4]],[[0,1,-.4],[0,.38,-.6]]])tube(a,b,.05,c,g);tube([0,1,.25],[0,1.5,-.05],.16,c,g);tube([0,1,.2],[0,.45,.05],.08,0x222222,g);mesh(new T.SphereGeometry(.17,8,6),c,0,1.7,-.1,g);return{g,s:2}});
+ const L=MAPS[S.map][3],rock=new T.DodecahedronGeometry(.11);for(let s=20;s<L;s+=.7){const b=bump(s);if(b>.03)mesh(rock,0x6d5a4a,cx(s)+M.sin(s*37)*3.5,H(s),-s)}
+ for(let s=12;s<L;s+=S.q?5:10)for(const d of[-1,1]){const x=cx(s)+d*4.7,y=H(s);box(.06,.9,.06,0xffffff,x,y+.45,-s);tube([x,y+.8,-s],[cx(s+5)+d*4.7,H(s+5)+.8,-s-5],.02,0xdb0a40);if(M.sin(s*3+d)>.4){box(.4,.9,.3,[0xffc906,0x2456a8,0xdb0a40,0xffffff][s%4|0],x+d*.7,y+.55,-s);mesh(new T.SphereGeometry(.18,8,6),0xd9a47c,x+d*.7,y+1.2,-s)}}}
 let p,input={},tilt=0,run=false,last=0;
 const msg=(t,d=1400)=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',d)};
-function start(){build();p={s:2,x:0,v:4,y:H(2),vy:0,air:0,comp:0,cv:0,score:0,t:0,tr:null,done:0,spin:0};run=true;$('menu').style.display='none';$('wheel').style.display='none'}
+function start(){build();p={s:2,x:0,v:4,y:H(2),vy:0,air:0,comp:0,cv:0,score:0,t:0,tr:null,done:0,spin:0,b:[-.03,-.03],bv:[0,0],d:[0,0],c:[0,0],flow:0,boost:0,wait:3};extras();race(0);run=true;$('menu').style.display='none';$('wheel').style.display='none'}
 function crash(){msg('Crashed!');p.v=3;p.tr=null;p.air=0;p.y=H(p.s);p.x*=.3;p.cv=1.5}
-function land(hit){const t=p.tr;if(t){if(t.k<.85&&!S.cheat.safe)return crash();const pts=TRICKS[t.n][1];p.score+=pts;msg(t.n+' +'+pts);p.tr=null}p.cv+=M.min(hit*.13,2.2)}
+function land(hit){const t=p.tr;if(t){if(t.k<.85&&!S.cheat.safe)return crash();const pts=TRICKS[t.n][1];p.score+=pts;p.flow+=35;msg(t.n+' +'+pts);p.tr=null}if(input.pedal&&hit>1){p.flow+=25;p.v+=2;msg('Perfect landing!')}puff(14);p.cv+=M.min(hit*.13,2.2)}
 function step(dt){const b=BIKES[S.bike],m=MAPS[S.map],travel=b[3]+(up('fork')?.04:0),g=S.cheat.moon?4:11;
  let steer=(input.right?1:0)-(input.left?1:0)+(S.tilt?tilt:0);steer=M.max(-1,M.min(1,steer));
- if(!p.air){let a=g*m[2]*.7-.02*p.v*p.v*.35-.5;if(input.pedal&&p.v<b[2]*.6)a+=5;if(input.brake)a-=up('brakes')?15:10;p.v=M.max(0,M.min(p.v+a*dt,b[2]*(S.cheat.turbo?1.6:.75)))}
+ if(!p.air){let a=g*m[2]*.7-.02*p.v*p.v*.35-.5;if(input.pedal&&p.v<b[2]*.6)a+=5;if(input.brake)a-=up('brakes')?15:10;p.v=M.max(0,M.min(p.v+a*dt,b[2]*(S.cheat.turbo?1.6:p.boost>0?.95:.75)))}
  p.x+=steer*dt*M.min(p.v,9)*(up('tyres')?.85:.7)*(p.air?.35:1);
  if(M.abs(p.x)>4.3){p.x=M.sign(p.x)*4.3;p.v*=1-dt*2}
  const ns=p.s+p.v*dt,gh=H(ns),fall=p.vy-g*dt,by=p.y+fall*dt;
  if(gh<by-.03){p.air+=dt;p.vy=fall;p.y=by}
  else{const gv=(gh-H(p.s))/dt;if(p.air>.12){p.air=0;land(M.max(0,-m[2]*p.v-p.vy));p.vy=-m[2]*p.v}else{p.air=0;if(M.abs(gh-p.y)>.1)p.cv+=.5;p.vy=M.max(-14,M.min(12,gv))}p.y=gh}
  p.s=ns;p.t+=dt;
- p.cv+=(-p.comp*140-p.cv*13)*dt;p.comp+=p.cv*dt;p.comp=M.max(-.04,M.min(travel,p.comp));
+ susp(dt,travel);race(dt);
  if(p.tr)p.tr.k=M.min(1,p.tr.k+dt*b[4]/TRICKS[p.tr.n][0]*(up('wheels')?1.15:1));
- if(p.tr&&p.tr.k==1&&p.air){const pts=TRICKS[p.tr.n][1];p.score+=pts;msg(p.tr.n+' +'+pts);p.tr=null}
- if(p.s>m[3]){run=false;const c=M.round(p.score/5+M.max(50,400-p.t*4));S.coins+=c;save();menu('Finished in '+p.t.toFixed(1)+' s, '+p.score+' points, +'+c+' coins')}
+ if(p.tr&&p.tr.k==1&&p.air){const pts=TRICKS[p.tr.n][1];p.score+=pts;p.flow+=35;msg(p.tr.n+' +'+pts);p.tr=null}
+ if(p.s>m[3]){run=false;const c=M.round(p.score/5+M.max(50,400-p.t*4));const pl=1+rivals.filter(o=>o.s>m[3]).length,st=1+(pl==1)+(p.score>=3000);S.stars=S.stars||{};S.stars[S.map]=M.max(st,S.stars[S.map]||0);S.coins+=c;save();menu('★'.repeat(st)+' Place '+pl+'/4. Finished in '+p.t.toFixed(1)+' s, '+p.score+' points, +'+c+' coins')}
  pose(dt,steer)}
 function pose(dt,steer){const t=p.tr,k=t?t.k:0,n=t?t.n:'',w=M.sin(k*M.PI),x=cx(p.s)+p.x;
  bike.position.set(x,p.y,-p.s);const yaw=-M.atan(cx(p.s+1)-cx(p.s))-steer*.25;
  const pitch=p.air?M.atan(p.vy/M.max(p.v,6))*.6:M.atan2(H(p.s+.7)-H(p.s-.7),1.4)*(S.map==2?0:1)-(S.map==2?.28:0);
  bike.rotation.set(pitch,yaw,-steer*.3,'YXZ');
  flip.rotation.set(n=='Backflip'?k*2*M.PI:n=='Frontflip'?-k*2*M.PI:0,n=='360'?k*2*M.PI:0,n=='Tabletop'?w*1.2:0);
- body.position.y=-p.comp;bars.rotation.y=n=='Barspin'?k*2*M.PI:-steer*.25;
+ body.position.y=(p.b[0]+p.b[1])/2;body.rotation.x=(p.b[0]-p.b[1])/1.22;fw.position.y=.38+p.d[0];rw.position.y=.38+p.d[1];fl.position.y=p.d[0];sa.rotation.x=-p.c[1]/.5;bars.rotation.y=n=='Barspin'?k*2*M.PI:-steer*.25;
  bike.children[0].children[0].children.forEach(o=>{if(o==body)o.rotation.y=n=='Tailwhip'?w*.6:0});
  arms.visible=true;arms.rotation.x=0;arms.position.y=n=='No hander'?w*.45:0;
  rider.position.set(0,n=='Superman'?w*.35:-p.comp*.5,n=='Superman'?w*.5:0);legs.rotation.x=n=='Superman'?-w*1.1:0;
@@ -115,19 +133,19 @@ function pose(dt,steer){const t=p.tr,k=t?t.k:0,n=t?t.n:'',w=M.sin(k*M.PI),x=cx(p
  if(S.fp){cam.position.set(x,p.y+1.75-p.comp*.6,-p.s+.15);cam.lookAt(x-M.sin(yaw)*5,p.y+.6+pitch*4,-p.s-5)}
  else{cam.position.lerp(new T.Vector3(cx(p.s-5)+p.x*.8,M.max(p.y+2.6,H(p.s-5)+1.6),-p.s+4.8),M.min(1,dt*9));cam.lookAt(x,p.y+.8,-p.s-2)}
  cam.fov=+S.fov+p.v*.4;cam.updateProjectionMatrix();sun.position.set(x+6,p.y+12,-p.s+5);sun.target.position.set(x,p.y,-p.s);
- $('info').textContent=`${M.round(p.v*3.6)} km/h   ${p.score} pts   ${M.max(0,M.round(MAPS[S.map][3]-p.s))} m`}
-function loop(t){const dt=M.min(.033,(t-last)/1000||.016);last=t;if(run&&innerWidth>innerHeight)step(dt);if(scene)R.render(scene,cam);requestAnimationFrame(loop)}
+ $('info').textContent=`${M.round(p.v*3.6)} km/h   ${p.score} pts   ${M.max(0,M.round(MAPS[S.map][3]-p.s))} m   P${1+rivals.filter(o=>o.s>p.s).length}/4\nFLOW ${'▮'.repeat(p.flow/10|0)}${p.boost>0?' BOOST!':''}\nFORK ${bar(p.c[0])}  SHOCK ${bar(p.c[1])}`}
+function loop(t){const dt=M.min(.033,(t-last)/1000||.016);last=t;if(run&&innerWidth>innerHeight){if(p.wait>0){p.wait-=dt;msg(M.ceil(p.wait)||'GO!',500);pose(dt,0)}else step(dt)}if(scene)R.render(scene,cam);requestAnimationFrame(loop)}
 let tab='Ride',admin=false;
-function menu(note=''){run=false;const el=$('menu');el.style.display='block';el.innerHTML=`<h1>SEND IT MTB</h1><div class="row" id="tabs" style="margin:8px 0"></div><div>${note}</div><div id="c"></div><p>${S.coins} coins. Sponsor: Red Bull. Unofficial fan game, not affiliated with any brand.</p>`;
+function menu(note=''){run=false;const el=$('menu');el.style.display='block';el.innerHTML=`<h1>SEND IT MTB</h1><div class="row" id="tabs" style="margin:8px 0"></div><div>${note}</div><small>Stars: finish, win the race, score 3000. Hold PEDAL as you land for a perfect landing. Fill FLOW for a boost.</small><div id="c"></div><p>${S.coins} coins. Sponsor: Red Bull. Unofficial fan game, not affiliated with any brand.</p>`;
  const c=$('c'),btn=(par,t,fn,on)=>{const e=document.createElement('button');e.textContent=t;if(on)e.className='on';e.onclick=fn;par.append(e);return e},row=h=>{if(h)c.insertAdjacentHTML('beforeend',`<h3>${h}</h3>`);const d=document.createElement('div');d.className='row';c.append(d);return d};
  const redraw=()=>{save();menu()};
  ['Ride','Garage','Tricks','Settings','Admin'].forEach(n=>btn($('tabs'),n,()=>{tab=n;menu()},tab==n));
  const sel=(par,opts,val,fn)=>{const e=document.createElement('select');opts.forEach(([v,t])=>e.add(new Option(t,v)));e.value=val;e.onchange=()=>{fn(e.value);save()};par.append(e)};
- if(tab=='Ride'){const d=row('Choose a track');MAPS.forEach((m,i)=>btn(d,m[0]+': '+m[1],()=>{S.map=i;redraw()},S.map==i));btn(row(' '),'Drop in',()=>{askTilt();start();save()},1)}
+ if(tab=='Ride'){const d=row('Choose a track');MAPS.forEach((m,i)=>btn(d,m[0]+': '+m[1]+' '+'★'.repeat((S.stars||{})[i]||0),()=>{S.map=i;redraw()},S.map==i));btn(row(' '),'Drop in',()=>{askTilt();start();save()},1)}
  if(tab=='Garage'){const d=row('Bikes');BIKES.forEach((b,i)=>btn(d,b[0]+' ('+b[1]+')',()=>{S.bike=i;redraw()},S.bike==i));
   for(const[k,list]of Object.entries({...KIT,...PARTS})){const r=row(k[0].toUpperCase()+k.slice(1));list.forEach(([n,,cost],i)=>{const id=k+i,has=!cost||S.own[id];btn(r,has?n:n+' 🔒 '+cost,()=>{if(!has){if(S.coins<cost)return menu('Not enough coins yet. Ride and land tricks to earn more.');S.coins-=cost;S.own[id]=1}S.wear[k]=i;redraw()},(S.wear[k]||0)==i)})}}
  if(tab=='Tricks'){const d=row('Trick wheel slots');S.wheel.forEach((t,i)=>sel(d,Object.keys(TRICKS).map(k=>[k,k]),t,v=>{S.wheel[i]=v;wheel()}))}
- if(tab=='Settings'){const o=(h,key,opts)=>sel(row(h),opts,S[key],v=>{S[key]=+v;resize()});o('Graphics (applies on next drop in)','q',[[0,'Low'],[1,'Medium'],[2,'High']]);o('Field of view','fov',[[65,'Narrow'],[75,'Normal'],[90,'Wide']]);o('Camera','fp',[[0,'Third person'],[1,'First person']]);o('Tilt steering','tilt',[[1,'On'],[0,'Off']]);o('Tilt sensitivity','sens',[[.6,'Low'],[1,'Normal'],[1.6,'High']]);o('Tilt direction','inv',[[0,'Normal'],[1,'Inverted']])}
+ if(tab=='Settings'){const o=(h,key,opts)=>sel(row(h),opts,S[key]??1,v=>{S[key]=+v;resize()});o('Suspension spring','stiff',[[.6,'Soft'],[1,'Medium'],[1.7,'Firm']]);o('Suspension rebound','damp',[[.25,'Bouncy'],[.6,'Balanced'],[1,'Slow']]);o('Graphics (applies on next drop in)','q',[[0,'Low'],[1,'Medium'],[2,'High']]);o('Field of view','fov',[[65,'Narrow'],[75,'Normal'],[90,'Wide']]);o('Camera','fp',[[0,'Third person'],[1,'First person']]);o('Tilt steering','tilt',[[1,'On'],[0,'Off']]);o('Tilt sensitivity','sens',[[.6,'Low'],[1,'Normal'],[1.6,'High']]);o('Tilt direction','inv',[[0,'Normal'],[1,'Inverted']])}
  if(tab=='Admin'){if(!admin){const d=row('Enter admin code'),i=document.createElement('input');i.size=8;d.append(i);btn(d,'Unlock panel',()=>{if(i.value.trim().toUpperCase()=='C00L'){admin=true;menu()}else menu('Wrong code. Try again.')})}
   else{const d=row('Administrator');btn(d,'+5000 coins',()=>{S.coins+=5000;redraw()});btn(d,'Unlock everything',()=>{for(const[k,l]of Object.entries({...KIT,...PARTS}))l.forEach((_,i)=>S.own[k+i]=1);redraw()});for(const[k,n]of[['moon','Low gravity'],['safe','No trick crashes'],['turbo','Turbo speed']])btn(d,n,()=>{S.cheat[k]=!S.cheat[k];redraw()},S.cheat[k]);btn(d,'Reset progress',()=>{try{localStorage.removeItem('sendit')}catch(e){}S.coins=0;S.own={};S.wear={};S.cheat={};redraw()})}}
  if(p&&!p.done&&p.s<MAPS[S.map][3]&&!note)btn(row(' '),'Resume ride',()=>{el.style.display='none';run=true})}
