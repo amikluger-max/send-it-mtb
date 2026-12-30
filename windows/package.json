@@ -1,0 +1,14 @@
+{
+  "name": "send-it-mtb",
+  "version": "1.0.0",
+  "description": "Send It MTB",
+  "author": "Send It",
+  "main": "main.js",
+  "devDependencies": { "electron": "31.7.7", "electron-builder": "24.13.3" },
+  "build": {
+    "appId": "com.sendit.mtb",
+    "productName": "SendItMTB",
+    "files": ["main.js", "game/**"],
+    "win": { "target": "portable" }
+  }
+}

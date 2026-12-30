@@ -1,0 +1,47 @@
+name: Build apps
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: if [ -f SendItMTB.zip ]; then unzip -o SendItMTB.zip; fi
+      - name: Fetch 3D library if missing
+        run: |
+          f=app/src/main/assets/three.min.js
+          [ -f $f ] || curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o $f
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SendItMTB-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        shell: bash
+        run: if [ -f SendItMTB.zip ]; then unzip -o SendItMTB.zip; fi
+      - name: Copy game and fetch 3D library
+        shell: bash
+        run: |
+          mkdir -p windows/game
+          cp app/src/main/assets/* windows/game/
+          f=windows/game/three.min.js
+          [ -f $f ] || curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o $f
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build exe
+        working-directory: windows
+        run: |
+          npm install
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SendItMTB-windows
+          path: windows/dist/*.exe
