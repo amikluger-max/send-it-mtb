@@ -2,6 +2,6 @@ plugins { id "com.android.application" }
 android {
   namespace "com.sendit.mtb"
   compileSdk 34
-  defaultConfig { applicationId "com.sendit.mtb"; minSdk 24; targetSdk 34; versionCode 9; versionName "1.8" }
+  defaultConfig { applicationId "com.sendit.mtb"; minSdk 24; targetSdk 34; versionCode 10; versionName "1.9" }
 }
 dependencies { implementation "androidx.webkit:webkit:1.11.0" }
