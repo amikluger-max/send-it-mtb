@@ -37,6 +37,7 @@ footer button{flex:1;display:flex;justify-content:center;align-items:center;gap:
 .garage main{justify-content:space-between}.garage .car{flex:0 0 auto;max-height:46%}#menu.garage .card{flex-basis:128px;background:#050d26d9;font-size:12px}#menu.garage .card.sel{background:#ffc906}.garage .card img{display:none}.garage .card b{font-size:16px}.garage .card span{font-size:12px}
 .inmenu .hud{display:none!important}#jump,#pedal,#brake,#left,#right{display:none!important}
 .stick{position:absolute;bottom:18px;width:130px;height:130px;border-radius:50%;border:3px solid #fff8;background:#0004;touch-action:none}#sl{left:20px}#sr{right:20px}.stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#ffc906cc}#trick{bottom:165px!important;top:auto!important}
+#trick,#wheel{display:none!important}
 </style></head><body>
 <div id="fx" style="display:none"></div><div id="prog" class="hud" style="top:12px;left:36%;width:28%;height:5px;background:#fff6;border-radius:3px;pointer-events:none"></div><div id="info" class="hud"></div><div id="msg" class="hud"></div>
 <div id="top" class="hud"><button id="view">View</button><button id="pause">Menu</button></div>
@@ -124,7 +125,7 @@ function build(short){const m=MAPS[S.map],L=m[3],end=short||L;if(scene)scene.tra
  inst(new T.CylinderGeometry(.045,.045,1,5),[0x4a2e1a,0x5c2a18,0x3b3d42][S.map],end/3|0,(d,i)=>{const s=20+rnd(i+31)*end;put(d,s,(rnd(i+5)-.5)*5,.02);d.rotation.set(0,(rnd(i+6)-.5)*.8,M.PI/2);d.scale.y=kind(s)?0:1+rnd(i+8)*2.5});
  obs=[];for(let s=60;s<L-50;s+=13){const[y,k]=sec(s);if(!(y=='r'||k>35)||stair(s))continue;const x=(rnd(s)>.5?1:-1)*(.8+rnd(s+1)*1.6),log=rnd(s+2)>.6,h=H(s)+bank(s,x);
   if(log)tube([cx(s)+x-1.1,h+.2,-s],[cx(s)+x+1.1,h+.2,-s],.22,0x5a3a20);else mesh(new T.DodecahedronGeometry(.55),0x6f6a66,cx(s)+x,h+.2,-s);obs.push({s,x,w:log?1.3:.75})}
- stones=[];if(!short){const g=new T.DodecahedronGeometry(.34);for(let s=45,i=0;s<L-30;s+=11,i++){const x=(rnd(i+7)-.5)*7,q=mesh(g,i%3?0x77716a:0x8d857a,x,H(s)+.1,-s);q.scale.set(1,.6,1);q.rotation.y=i;stones.push({s,x})}
+ stones=[];ramps=[];if(!short){for(let s=70,i=0;s<L-60;s+=48,i++){const x=i%2?2.6:-2.6;ramps.push({s,x});for(let k=0;k<5;k++){const a=1.2*M.pow(k/5,1.6),c=1.2*M.pow((k+1)/5,1.6),z=s+k*.8+.4,y=H(z)+(a+c)/2;box(2.1,.1,.86,k%2?0x9a6b3c:0x8a5c31,x,y,-z).rotation.x=M.atan((c-a)/.8);for(const e of[-1,1])box(.1,(a+c)/2+.1,.1,0x5a3a20,x+e,y-(a+c)/4,-z)}}const g=new T.DodecahedronGeometry(.34);for(let s=45,i=0;s<L-30;s+=11,i++){const x=(rnd(i+7)-.5)*7,q=mesh(g,i%3?0x77716a:0x8d857a,x,H(s)+.1,-s);q.rotation.y=i;if(i%9==4){q.scale.set(1.9,1.5,1.7);obs.push({s,x,w:.8})}else{q.scale.set(1,.6,1);stones.push({s,x})}}
   for(let s=10,i=0;s<L;s+=2.3,i++){const d=i%2?1:-1,q=mesh(g,0x6f665c,d*(4.6+rnd(i)*4),H(s),-s);q.scale.setScalar(.4+rnd(i+.4)*1.4)}}
  streaks=new T.Group();scene.add(streaks);const wm=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false});for(let i=0;i<36;i++){const d=i%2?1:-1;mesh(new T.BoxGeometry(.012,.012,2.2),wm,d*(2+rnd(i)*4),.4+rnd(i+.5)*3,-rnd(i+.2)*30+4,streaks).castShadow=false}
  merge(scene,false);
@@ -218,13 +219,14 @@ function extras(){dust=[];const dg=new T.SphereGeometry(.12,6,4),dm=new T.MeshBa
 let p,input={},tilt=0,run=false,last=0;
 const msg=(t,d=1400)=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',d)};
 function start(){build();p={key:S.map+','+S.bike,lean:0,st:0,vx:0,combo:0,ct:0,got:0,rec:[],s:2,x:0,v:4,y:H(2),vy:0,air:0,comp:0,cv:0,score:0,t:0,tr:null,done:0,spin:0,pitch:0,crouch:0,roll:0,bk:0,ph:0,b:[-.03,-.03],bv:[0,0],d:[0,0],c:[0,0],flow:0,boost:0,wait:3};extras();race(0);run=true;$('menu').style.display='none';$('wheel').style.display='none'}
-function crash(){buzz([120,60,120]);p.combo=p.ct=0;msg('Crashed!');p.v=3;p.tr=null;p.air=0;p.y=H(p.s);p.x*=.3;p.cv=1.5}
+function crash(){p.bail=1.7;buzz([120,60,120]);p.combo=p.ct=0;msg('Crashed!');p.v=3;p.tr=null;p.air=0;p.y=H(p.s);p.x*=.3;p.cv=1.5}
 function land(hit){const t=p.tr,off=M.abs(p.lean);const soak=input.jump?.35:1;p.v*=1-M.min(.35,M.max(0,hit-3.5)*.06*soak);if(soak<1&&hit>3.5)msg('Soaked it up');if(off>.75&&!S.cheat.safe){crash();return msg(p.lean>0?'Looped out!':'Over the bars!')}if(off>.4){p.v*=.85;msg('Sketchy landing')}if(t){if(t.k<.85&&!S.cheat.safe)return crash();award(t.n);p.tr=null}if(input.pedal&&hit>1){p.flow+=25;p.v+=2;msg('Perfect landing!')}puff(14);if(hit>1){buzz(M.min(60,hit*8|0))}p.cv+=M.min(hit*.13,2.2)}
 const slopeAt=s=>(H(s)-H(s-.25))/.25;
 function hop(){if(!run||!p||p.air>.1||p.wait>0)return;p.vy=M.max(slopeAt(p.s)*p.v,-MAPS[S.map][2]*p.v)+2.5+2*p.crouch;p.y+=.07;p.air=.01;p.cv-=1.2}
-let stones=[],streaks;
-function step(dt){dt*=.72;
- for(const o of stones)if(!o.hit&&!p.air&&M.abs(o.s-p.s)<.7&&M.abs(o.x-p.x)<.65){o.hit=1;p.v*=.65;p.c[0]+=.05;msg('Rock!');buzz(50)}const b=BIKES[S.bike],m=MAPS[S.map],travel=b[3]+(up('fork')?.03:0),g=S.cheat.moon?3.3:9.81;
+let stones=[],streaks,ramps=[];
+const rampY=(s,x)=>{for(const o of ramps)if(M.abs(x-o.x)<1.1&&s>o.s&&s<o.s+4)return 1.2*M.pow((s-o.s)/4,1.6);return 0};
+function step(dt){dt*=.72;if(p.bail>0){p.bail-=dt;p.v=M.min(p.v,M.max(0,p.bail-.6)*3);p.lean=0;p.tr=null}
+ for(const o of stones)if(!o.hit&&!p.air&&M.abs(o.s-p.s)<.7&&M.abs(o.x-p.x)<.65){o.hit=1;p.v*=.92;p.c[0]+=.04;buzz(25)}const b=BIKES[S.bike],m=MAPS[S.map],travel=b[3]+(up('fork')?.03:0),g=S.cheat.moon?3.3:9.81;
  let steer=(input.right?1:0)-(input.left?1:0)+(input.x||0)+(S.tilt?tilt:0);steer=M.max(-1,M.min(1,steer));
  p.crouch+=((input.jump?1:0)-p.crouch)*M.min(1,dt*8);
  if(!p.air){const sl=M.max(-.55,M.min(.55,slopeAt(p.s)));let a=-g*sl/M.sqrt(1+sl*sl)+.25-.2-.0055*p.v*p.v;if(input.jump&&sl<-m[2])a+=p.crouch*(-sl)*4;if(input.pedal&&p.v<b[2]*.75)a+=M.min(4,(24+(S.wear.drive||0)*2)/M.max(p.v,1));if(input.brake)a-=6.5+.6*(S.wear.brakes||0);p.v=M.max(0,M.min(p.v+a*dt,b[2]*(S.cheat.turbo?1.6:p.boost>0?1:.82)))}
@@ -235,9 +237,9 @@ function step(dt){dt*=.72;
  const c=K(p.s),outer=p.x*c<0;if(!p.air&&M.abs(c)*p.v*p.v>9.81*grip)p.v-=dt*3;if(!p.air){if(outer&&M.abs(c)>.03&&M.abs(p.x)>1.4){p.v+=dt*1.5;p.flow+=dt*9}}
  for(const o of obs)if(!o.hit&&M.abs(o.s-p.s)<.6&&M.abs(o.x-p.x)<o.w&&p.y-H(o.s)<.4){o.hit=1;if(!S.cheat.safe){crash();msg('Hit it! Steer around or JUMP')}}
  if(M.abs(p.x)>4.2){p.v*=1-dt*.8;p.x=M.max(-7,M.min(7,p.x))}
- const ns=p.s+p.v*dt,gh=H(ns),fall=p.vy-g*dt,by=p.y+fall*dt;
+ const ns=p.s+p.v*dt;let rm=rampY(ns,p.x);if(H(ns)+rm-p.y>.45)rm=0;const gh=H(ns)+rm,fall=p.vy-g*dt,by=p.y+fall*dt;
  if(gh<by-.02){p.air+=dt;p.vy=fall;p.y=by}
- else{const gv=M.max(-14,M.min(12,slopeAt(ns)*p.v));const was=p.air;p.air=0;if(was>.25||p.tr)land(M.max(0,gv-fall));p.vy=gv;p.y=gh}
+ else{const gv=M.max(-14,M.min(12,rm?(gh-p.y)/dt:slopeAt(ns)*p.v));const was=p.air;p.air=0;if(was>.25||p.tr)land(M.max(0,gv-fall));p.vy=gv;p.y=gh}
  p.s=ns;p.t+=dt;p.ct-=dt;
  for(const o of coins){o.m.rotation.z+=dt*4;if(o.m.visible&&M.abs(o.s-p.s)<.8&&M.abs(o.x-p.x)<.8&&M.abs(p.y+p.bk+.9-o.m.position.y)<1.8){o.m.visible=false;S.coins+=5;p.got+=5;}}
  if(p.t*10>=p.rec.length)p.rec.push([+p.s.toFixed(1),+p.x.toFixed(2),+p.y.toFixed(2)]);
@@ -262,7 +264,8 @@ function pose(dt,steer){const t=p.tr,k=t?t.k:0,n=t?t.n:'',e=t?sm(M.min(1,k/.35))
  const fast=M.max(0,M.min(1,(p.v-9)/13)),j=(M.random()-.5)*p.v*(p.air?0:.0007);
  if(S.fp){bike.updateMatrixWorld(true);cam.position.copy(bike.localToWorld(V3(0,1.74-p.comp*.5-cr*.2+j,.3)));cam.lookAt(bike.localToWorld(V3(0,.35,-3.5)))}
  else{const b=p.s-3.8;cam.position.lerp(V3(cx(b)+p.x*.9,M.max(y+1.9,H(b)+1.5),-b),M.min(1,dt*12));cam.position.y+=j;cam.lookAt(cx(p.s+5)+p.x*.6,y+.7,-p.s-5);cam.rotateZ(p.roll*.3)}
- cam.position.y-=M.max(0,p.y-H(p.s))*.65;
+ cam.position.y-=M.max(0,p.y-H(p.s))*.35;{const c=-cam.position.z;cam.position.y=M.max(cam.position.y,H(c)+1.6,H(c+2)+1.4,H(c-2)+1.4,H(c+5)+1)}
+ {const k=p.bail>0?M.min(1,(1.7-p.bail)*1.8):0;rider.position.z=-k*2.4;rider.position.y+=M.sin(k*M.PI)*.9;rider.rotation.x=-k*1.6;bike.rotation.z+=k*1.35}
  const hud=frame++%6==0;if(hud)$('prog').innerHTML=[...rivals.map((o,i)=>[o.s,['#22a6a1','#f06449','#7a5cc7'][i]]),[p.s,'#ffc906']].map(([s,c])=>`<b style="position:absolute;top:-3px;width:11px;height:11px;border-radius:50%;background:${c};left:${M.min(100,s/MAPS[S.map][3]*100)}%"></b>`).join('');
  cam.fov=+S.fov+p.v*.6;cam.updateProjectionMatrix();sun.position.set(x+6,y+12,-p.s+5);sun.target.position.set(x,y,-p.s);
  $('fx').style.opacity=fast*.7;$('fx').style.transform=`scale(1.15) rotate(${M.random()*7}deg)`;
@@ -321,7 +324,7 @@ function stick(id,move,end){const e=$(id),k=e.firstChild;let on=null;const at=v=
  e.onpointerdown=v=>{v.preventDefault();on=v.pointerId;e.setPointerCapture(on);at(v)};e.onpointermove=v=>{if(v.pointerId===on)at(v)};e.onpointerup=e.onpointercancel=off}
 stick('sl',(x,y)=>{input.x=M.abs(x)>.12?x:0;input.pedal=y<-.35;input.brake=y>.45},()=>{input.x=0;input.pedal=input.brake=false});
 let flicked=0;const pop=()=>{if(input.jump){input.jump=0;hop()}};
-stick('sr',(x,y)=>{if(y>.4)input.jump=1;else if(y<.1)pop();input.fwd=y<-.5;if(M.abs(x)>.8&&!flicked){flicked=1;$('trick').onpointerdown()}},()=>{flicked=0;input.fwd=false;pop()});
+stick('sr',(x,y)=>{if(y>.4)input.jump=1;else if(y<.1)pop();input.fwd=y<-.5;if(M.abs(x)>.7&&!flicked&&run&&p.air>.05&&!p.tr){flicked=1;const n=S.wheel[(y<-.4?0:y>.4?4:2)+(x>0?1:0)];if(n)p.tr={n,k:0}}},()=>{flicked=0;input.fwd=false;pop()});
 window.pauseGame=()=>{input={};menu()};document.addEventListener("visibilitychange",()=>{if(document.hidden){if(run)pauseGame()}});
 thumbs();build();p=null;wheel();menu();cam.position.set(0,5,8);cam.lookAt(0,0,-10);requestAnimationFrame(loop);
 </script></body></html>
