@@ -135,14 +135,16 @@ function merge(par,shadow){if(!Array.isArray(par.children))return;const G={};for
  o.updateMatrix();const k=m.type+m.color.getHex()+','+M.floor(o.position.z/60),e=G[k]||(G[k]={m,P:[],N:[]}),g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrix);
  for(const v of g.attributes.position.array)e.P.push(v);for(const v of g.attributes.normal.array)e.N.push(v);g.dispose();o.geometry.dispose();par.remove(o)}
  for(const e of Object.values(G)){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(e.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(e.N,3));const q=new T.Mesh(g,e.m);q.castShadow=shadow;par.add(q)}}
+function saddle(c,y,z,par){const g=new T.BoxGeometry(.14,.04,.27,1,1,6),a=g.attributes.position;for(let i=0;i<a.count;i++){const q=a.getZ(i)/.27+.5;a.setX(i,a.getX(i)*M.max(.24,M.min(1,q*1.5-.1)));if(q>.85)a.setY(i,a.getY(i)+.012)}g.computeVertexNormals();mesh(g,c,0,y,z,par);
+ for(const x of[-.025,.025])tube([x,y-.04,z-.08],[x,y-.035,z+.08],.006,0xaaaaaa,par);tube([0,y-.17,z+.02],[0,y-.04,z],.016,0x222222,par)}
 function makeBike(){const n=S.bike,b=BIKES[n],f=shiny(pick(0,'paint')[1]||b[5]),sc=pick(0,'saddle')[1],F=pick(0,'fork'),Sh=pick(0,'shock'),B=pick(0,'brakes'),bi=S.wear.brakes||0,fi=S.wear.fork||0,rim=pick(0,'wheels')[1],tyre=pick(0,'tyres')[1],J=pick(0,'jersey')[1],Pn=pick(0,'pants')[1];
  bike=new T.Group();flip=new T.Group();flip.position.y=.8;bike.add(flip);scene.add(bike);const root=new T.Group();root.position.y=-.8;flip.add(root);
  const pivot=par=>{const o=new T.Group();o.position.z=-.44;const i=new T.Group();i.position.z=.44;o.add(i);par.add(o);return[o,i]};const[tl,tailIn]=pivot(root),[fr,frontIn]=pivot(root);tail=tl;front=fr;upr=new T.Group();root.add(upr);const[tu,barsIn]=pivot(upr);turner=tu;
  const wheel=(z,par)=>{const w=new T.Group();w.position.set(0,.38,z);par.add(w);if(n==0)w.scale.setScalar(.9);
   mesh(new T.TorusGeometry(.33,.058,8,28),tyre==0xb98a55?0x151515:tyre,0,0,0,w).rotation.y=M.PI/2;if(tyre==0xb98a55)for(const x of[-.04,.04])mesh(new T.TorusGeometry(.3,.022,6,28),tyre,x,0,0,w).rotation.y=M.PI/2;
   for(let i=0;i<28;i++){const a=i*M.PI/14;box(.09,.025,.035,0x0a0a0a,0,M.sin(a)*.385,M.cos(a)*.385,w).rotation.x=-a}
-  mesh(new T.TorusGeometry(.27,.022,6,28),shiny(rim),0,0,0,w).rotation.y=M.PI/2;for(let i=0;i<8;i++){const a=i*M.PI/8;tube([0,M.sin(a)*.27,M.cos(a)*.27],[0,-M.sin(a)*.27,-M.cos(a)*.27],.004,0xbbbbbb,w)}
-  mesh(new T.TorusGeometry(bi>1?.11:.09,.012,4,20),0xcccccc,.075,0,0,w).rotation.y=M.PI/2;merge(w,true);return w};
+  mesh(new T.TorusGeometry(.27,.022,6,28),shiny(rim),0,0,0,w).rotation.y=M.PI/2;mesh(new T.CylinderGeometry(.03,.03,.14,10),0x222222,0,0,0,w).rotation.z=M.PI/2;for(let i=0;i<24;i++){const a=i*M.PI/12,q=a+.5,x=i%2?.05:-.05;tube([x,M.sin(a)*.035,M.cos(a)*.035],[0,M.sin(q)*.27,M.cos(q)*.27],.0028,0xbbbbbb,w)}
+  mesh(new T.TorusGeometry(bi>1?.11:.09,.012,4,20),0xcccccc,.075,0,0,w).rotation.y=M.PI/2;box(.04,bi>1?.08:.06,.05,shiny(B[1]),.095,.47,z+(z<0?.07:-.07),par);merge(w,true);return w};
  const rz=n?.6:.55;body=new T.Group();tailIn.add(body);fw=wheel(-.62,frontIn);rw=wheel(rz,tailIn);
  const bb=[[.36,.1],[.38,.1],[.36,.08]][n],ht=[[.9,-.4],[1,-.4],[.99,-.38]][n],hb=[[.77,-.44],[.84,-.45],[.82,-.43]][n],piv=[bb,[.45,.11],[.4,.2]][n],ax=[.38,rz];
  const t=(a,c,r,par=body,x=0,m=f)=>{for(const q of[a,c])mesh(new T.SphereGeometry(r,8,6),m,...P3(q,x),par);return tube(P3(a,x),P3(c,x),r,m,par)};
@@ -150,10 +152,12 @@ function makeBike(){const n=S.bike,b=BIKES[n],f=shiny(pick(0,'paint')[1]||b[5]),
  sa=new T.Group();sa.position.set(0,piv[0],piv[1]);body.add(sa);const rel=a=>[a[0]-piv[0],a[1]-piv[1]];sh=new T.Group();
  const shock=(a,c)=>{const A=new T.Vector3(...P3(a)),C=new T.Vector3(...P3(c)),d=C.clone().sub(A),len=d.length();sh.position.copy(A).add(C).multiplyScalar(.5);sh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());body.add(sh);
   mesh(new T.CylinderGeometry(.038,.038,len*.55,10),shiny(Sh[1]==0x222222?0x222222:Sh[1]),0,len*.22,0,sh);mesh(new T.CylinderGeometry(.018,.018,len*.6,8),shiny((S.wear.shock||0)>1?0xb58a45:0x999999),0,-len*.2,0,sh);
-  if((S.wear.shock||0)==3)for(let i=0;i<7;i++)mesh(new T.TorusGeometry(.048,.01,5,12),Sh[1],0,-len*.36+i*len*.11,0,sh).rotation.x=M.PI/2};
- if(n==0){const j=[.64,.19];t(ht,j,.032);t(bb,[.72,.23],.03);for(const x of[-.06,.06]){t(bb,ax,.024,body,x);t(j,ax,.018,body,x)}box(.11,.045,.22,sc,0,.75,.24,body)}
- if(n==1){const top=[.9,.28],r0=[.71,.14],r1=[.75,.29];t(ht,[.74,.224],.038);t(bb,top,.038);t(r0,r1,.028,body,0,shiny(0x111111));shock(r0,[.47,-.02]);for(const x of[-.075,.075]){t(rel(piv),rel(ax),.03,sa,x);t(rel(ax),rel(r1),.022,sa,x)}box(.13,.05,.27,sc,0,.93,.3,body)}
- if(n==2){const mid=[.86,-.1],low=[.64,.2],up0=[.66,.14],up1=[.69,.3],lo1=[.44,.26];t(ht,mid,.045);t(mid,low,.045);t(low,bb,.04);t(low,[.86,.3],.028);t(up0,up1,.032,body,0,shiny(0x222222));t(bb,lo1,.04,body,0,shiny(0x222222));shock([.43,.17],[.76,-.14]);for(const x of[-.075,.075]){t(rel(lo1),rel(ax),.034,sa,x);t(rel(up1),rel(ax),.026,sa,x)}box(.13,.05,.27,sc,0,.89,.31,body)}
+  for(const e of[-.5,.5])mesh(new T.CylinderGeometry(.022,.022,.07,8),0x222222,0,len*e,0,sh).rotation.z=M.PI/2;
+  if((S.wear.shock||0)==3){const pts=[];for(let i=0;i<=72;i++){const a=i/72*M.PI*14;pts.push(new T.Vector3(M.cos(a)*.045,-len*.4+len*.6*i/72,M.sin(a)*.045))}mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),144,.008,5),Sh[1],0,0,0,sh)}else mesh(new T.CylinderGeometry(.048,.048,len*.4,12),0x1a1a1a,0,len*.24,0,sh);
+  if(S.wear.shock){tube([0,len*.38,0],[.075,len*.36,0],.014,0x222222,sh);tube([.075,len*.4,0],[.075,len*.08,0],.027,shiny(0x222222),sh)}};
+ if(n==0){const j=[.64,.19];t(ht,j,.032);t(bb,[.72,.23],.03);for(const x of[-.06,.06]){t(bb,ax,.024,body,x);t(j,ax,.018,body,x)}saddle(sc,.75,.24,body)}
+ if(n==1){const top=[.9,.28],r0=[.71,.14],r1=[.75,.29];t(ht,[.74,.224],.038);t(bb,top,.038);t(r0,r1,.028,body,0,shiny(0x111111));shock(r0,[.47,-.02]);for(const x of[-.075,.075]){t(rel(piv),rel(ax),.03,sa,x);t(rel(ax),rel(r1),.022,sa,x)}saddle(sc,.93,.3,body)}
+ if(n==2){const mid=[.86,-.1],low=[.64,.2],up0=[.66,.14],up1=[.69,.3],lo1=[.44,.26];t(ht,mid,.045);t(mid,low,.045);t(low,bb,.04);t(low,[.86,.3],.028);t(up0,up1,.032,body,0,shiny(0x222222));t(bb,lo1,.04,body,0,shiny(0x222222));shock([.43,.17],[.76,-.14]);for(const x of[-.075,.075]){t(rel(lo1),rel(ax),.034,sa,x);t(rel(up1),rel(ax),.026,sa,x)}saddle(sc,.89,.31,body)}
  const brand=['CANYON','KONA','SANTA CRUZ'][n];for(const x of[-1,1]){const l=label(brand,.36,.09,n==0?'#111':'#fff',body);l.position.set(x*[.046,.056,.072][n],(hb[0]+bb[0])/2,(hb[1]+bb[1])/2);l.rotation.order='YXZ';l.rotation.set(0,x*M.PI/2,x*M.atan2(hb[0]-bb[0],bb[1]-hb[1]))}
  mesh(new T.TorusGeometry(.09,.012,6,20),0x333333,.08,bb[0],bb[1],body).rotation.y=M.PI/2;
  const dc=shiny(pick(0,'drive')[1]);
@@ -163,10 +167,10 @@ function makeBike(){const n=S.bike,b=BIKES[n],f=shiny(pick(0,'paint')[1]||b[5]),
  for(let i=0;i<10;i++){const a=i*M.PI/5;box(.012,.022,.022,dc,.085,bb[0]+M.sin(a)*.1,bb[1]+M.cos(a)*.1,body)}
  if(n)for(const q of[piv,ax])for(const x of[-.095,.095])mesh(new T.CylinderGeometry(.025,.025,.02,10),dc,x,q[0],q[1],q==ax?tailIn:body).rotation.z=M.PI/2;
  fl=new T.Group();frontIn.add(fl);bars=barsIn;const st=shiny(F[3]);
- for(const x of[-.09,.09]){tube([x,.38,-.62],[x,.67,-.53],.043,shiny(F[1]),fl);tube([x,.56,-.565],[x,ht[0]-.14,-.44],.027,st,bars);if(fi)label(fi==3?'BOXXER':'FOX',.16,.04,'#fff',fl).position.set(x*1.55,.53,-.575)}
+ for(const x of[-.09,.09]){tube([x,.38,-.62],[x,.67,-.53],.043,shiny(F[1]),fl);tube([x,.56,-.565],[x,ht[0]-.14,-.44],.027,st,bars);tube([x,.38,-.62],[0,.38,-.62],.018,0x222222,fl);tube([x,.66,-.533],[x*.5,.74,-.51],.016,shiny(F[1]),fl);tube([x*.5,.74,-.51],[0,.75,-.508],.016,shiny(F[1]),fl);if(fi)label(fi==3?'BOXXER':'FOX',.16,.04,'#fff',fl).position.set(x*1.55,.53,-.575)}
  box(.25,.06,.08,0x111111,0,ht[0]-.14,-.44,bars);if(fi>1||n==2)box(.25,.05,.08,0x111111,0,ht[0]+.04,-.38,bars);
- const hi=S.wear.bars||0,by=hi==2?1.16:1.1,bw=hi?.45:.4;tube([0,ht[0],-.4],[0,by,-.38],.028,0x222222,bars);tube([-bw,by,-.38],[bw,by,-.38],.017,shiny(pick(0,'bars')[1]),bars);
- levers=[];for(const d of[-1,1]){tube([d*(bw-.11),by,-.38],[d*(bw+.01),by,-.38],.024,0x0c0c0c,bars);const x=d*.21,mc=shiny(B[1]);
+ const hi=S.wear.bars||0,by=hi==2?1.16:1.1,bw=hi?.45:.4;tube([0,ht[0],-.4],[0,by,-.38],.028,0x222222,bars);{const rs=hi==2?.065:.03,bm=shiny(pick(0,'bars')[1]);tube([-.07,by-rs,-.39],[.07,by-rs,-.39],.02,bm,bars);for(const d of[-1,1]){tube([d*.07,by-rs,-.39],[d*.16,by,-.385],.018,bm,bars);tube([d*.16,by,-.385],[d*bw,by,-.36],.016,bm,bars)}box(.06,.05,.09,0x151515,0,by-rs,-.41,bars)}
+ levers=[];for(const d of[-1,1]){tube([d*(bw-.11),by,-.366],[d*(bw+.01),by,-.359],.024,0x0c0c0c,bars);const x=d*.21,mc=shiny(B[1]);
   if(bi==3||bi==4)mesh(new T.CylinderGeometry(.03,.03,.09,12),mc,x,by+.02,-.42,bars).rotation.z=M.PI/2;else box(bi==2?.11:.085,bi==2?.055:.04,bi==5?.09:.06,mc,x,by+.015,-.42,bars);
   const l=label(['DB8','CODE','MAVEN','SAINT','HOPE','MT7'][bi],.12,.045,bi==5||bi==1?'#111':'#fff',bars);l.position.set(x,by+.056,-.42);l.rotation.x=-M.PI/2;
   const lv=new T.Group();lv.position.set(x,by,-.44);bars.add(lv);tube([0,0,0],[d*.04,-.01,-.05],.01,mc,lv);tube([d*.04,-.01,-.05],[d*.14,-.015,-.035],bi==5?.014:.009,shiny(bi==4?0xc0c0c8:0x222222),lv);levers.push([lv,d]);tube([x,by,-.42],[d*.05,.9,-.5],.005,0x111111,bars)}
@@ -207,7 +211,7 @@ let p,input={},tilt=0,run=false,last=0;
 const msg=(t,d=1400)=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',d)};
 function start(){build();p={key:S.map+','+S.bike,lean:0,st:0,vx:0,combo:0,ct:0,got:0,rec:[],s:2,x:0,v:4,y:H(2),vy:0,air:0,comp:0,cv:0,score:0,t:0,tr:null,done:0,spin:0,pitch:0,crouch:0,roll:0,bk:0,ph:0,b:[-.03,-.03],bv:[0,0],d:[0,0],c:[0,0],flow:0,boost:0,wait:3};extras();race(0);run=true;$('menu').style.display='none';$('wheel').style.display='none'}
 function crash(){buzz([120,60,120]);p.combo=p.ct=0;msg('Crashed!');p.v=3;p.tr=null;p.air=0;p.y=H(p.s);p.x*=.3;p.cv=1.5}
-function land(hit){const t=p.tr,off=M.abs(p.lean);if(off>.75&&!S.cheat.safe){crash();return msg(p.lean>0?'Looped out!':'Over the bars!')}if(off>.4){p.v*=.85;msg('Sketchy landing')}if(t){if(t.k<.85&&!S.cheat.safe)return crash();award(t.n);p.tr=null}if(input.pedal&&hit>1){p.flow+=25;p.v+=2;msg('Perfect landing!')}puff(14);if(hit>1){buzz(M.min(60,hit*8|0))}p.cv+=M.min(hit*.13,2.2)}
+function land(hit){const t=p.tr,off=M.abs(p.lean);const soak=input.jump?.35:1;p.v*=1-M.min(.35,M.max(0,hit-3.5)*.06*soak);if(soak<1&&hit>3.5)msg('Soaked it up');if(off>.75&&!S.cheat.safe){crash();return msg(p.lean>0?'Looped out!':'Over the bars!')}if(off>.4){p.v*=.85;msg('Sketchy landing')}if(t){if(t.k<.85&&!S.cheat.safe)return crash();award(t.n);p.tr=null}if(input.pedal&&hit>1){p.flow+=25;p.v+=2;msg('Perfect landing!')}puff(14);if(hit>1){buzz(M.min(60,hit*8|0))}p.cv+=M.min(hit*.13,2.2)}
 const slopeAt=s=>(H(s)-H(s-.25))/.25;
 function hop(){if(!run||!p||p.air>.1||p.wait>0)return;p.vy=M.max(slopeAt(p.s)*p.v,-MAPS[S.map][2]*p.v)+1.9+1.6*p.crouch;p.y+=.07;p.air=.01;p.cv-=1.2}
 function step(dt){const b=BIKES[S.bike],m=MAPS[S.map],travel=b[3]+(up('fork')?.03:0),g=S.cheat.moon?3.3:9.81;
